@@ -148,6 +148,17 @@ export default function Home() {
           </div>
         )}
 
+        {/* 바로가기 */}
+        <div className="section" style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", textAlign: "center" }}>
+          {[["📋", "예약 가이드", "/store"], ["🎁", "매장 혜택", "/store"], ["👁", "내 눈 정보", "/my"],
+            ["📊", "주간 리포트", "/record?tab=calendar"], ["💧", "안약", "/eye-drops"]].map(([icon, label, href]) => (
+            <Link key={label} href={href} className="xs" onClick={() => track("click", `홈 바로가기 · ${label}`)}>
+              <div style={{ width: 48, height: 48, borderRadius: 16, background: "var(--bg-soft)", display: "grid", placeItems: "center", fontSize: 20, margin: "0 auto 6px" }}>{icon}</div>
+              {label}
+            </Link>
+          ))}
+        </div>
+
         {/* 맞춤 추천 */}
         <div className="section">
           <div className="section-title"><h2>{home.user_name}님 눈에 맞춘 추천</h2><Link href="/store">전체 ›</Link></div>

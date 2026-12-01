@@ -119,6 +119,22 @@ class LensLog(Base):
     product: Mapped[Product] = relationship()
 
 
+class EyePhoto(Base):
+    """사진으로 눈 체크 결과 (UT용 가짜 AI 분석)"""
+
+    __tablename__ = "eye_photos"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    side: Mapped[str] = mapped_column(String(10), default="오른쪽 눈")
+    score: Mapped[int] = mapped_column(Integer)  # 충혈도 0~100
+    level: Mapped[str] = mapped_column(String(10))  # 낮음 / 보통 / 높음
+    redness: Mapped[str] = mapped_column(String(40))
+    dryness: Mapped[str] = mapped_column(String(60))
+    swelling: Mapped[str] = mapped_column(String(20))
+    symptoms: Mapped[list] = mapped_column(JSON, default=list)
+    saved: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
 class UTEvent(Base):
     """UT(사용성 테스트) 중 화면 이동·버튼 클릭 기록"""
 

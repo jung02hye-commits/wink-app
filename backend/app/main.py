@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 
 from .db import engine
-from .routers import catalog, misc, record
+from .routers import care, catalog, misc, record
 from .seed import ensure_seeded
 
 app = FastAPI(title="WINC API", description="윙크 리디자인 UT용 백엔드", version="1.0.0")
@@ -21,6 +21,7 @@ app.add_middleware(
 app.include_router(catalog.router)
 app.include_router(record.router)
 app.include_router(misc.router)
+app.include_router(care.router)
 
 
 @app.on_event("startup")

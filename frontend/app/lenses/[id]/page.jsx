@@ -60,7 +60,7 @@ export default function LensDetail() {
         <div className="pad">
           <div className="soft small" style={{ background: "#e9f8f1", color: "#1d8a62", fontWeight: 700 }}>✓ 개봉일이 기록됐어요 ({md(lens.opened_at)})</div>
           <div className="row section">
-            <LensThumb color={lens.product.color_hex} size={56} />
+            <LensThumb src={lens.product.image_lens} color={lens.product.color_hex} size={56} />
             <div>
               <div className="bold">{lens.product.name}</div>
               <div className="xs muted">{lens.product.cycle}용 · L {lens.sph_left} / R {lens.sph_right}</div>
@@ -89,7 +89,7 @@ export default function LensDetail() {
       <BackHeader title="렌즈 정보" />
       <div className="pad">
         <div className="row">
-          <LensThumb color={lens.product.color_hex} size={64} />
+          <LensThumb src={lens.product.image_lens} color={lens.product.color_hex} size={64} />
           <div>
             <div className="bold" style={{ fontSize: 18 }}>{lens.product.name}</div>
             <span className={`badge ${lens.status === "사용 중" ? "soft-blue" : ""}`}>{lens.status}</span>

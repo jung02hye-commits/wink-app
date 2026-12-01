@@ -23,7 +23,7 @@ export default function LogDetail() {
       <BackHeader title="렌즈 로그" />
       <div className="pad">
         <div style={{ borderRadius: 16, background: "linear-gradient(135deg,#e8e6ff,#d6dbff)", height: 120, display: "grid", placeItems: "center" }}>
-          <LensThumb color={g.product.color_hex} size={100} />
+          <LensThumb src={g.product.image_lens} color={g.product.color_hex} size={100} />
         </div>
         <div className="row" style={{ marginTop: 14 }}>
           <h2 style={{ fontSize: 21 }}>{g.product.name}</h2>

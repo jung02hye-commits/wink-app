@@ -56,12 +56,18 @@ export default function EyeDrops() {
           {list.map((d, i) => (
             <button key={d.id} className="card" style={{ textAlign: "left", opacity: afterBlocked ? 0.6 : 1 }}
               onClick={() => { track("click", `안약 상세 · ${d.name}`); setDrop(d); }}>
-              <div className="between">
-                <b>{d.name}</b>
-                {i === 0 && tab === "wearing" && <span className="badge blue">추천</span>}
-              </div>
-              <div className="row" style={{ marginTop: 6, flexWrap: "wrap" }}>
-                {d.tags.map((t) => <span key={t} className={`badge ${t.includes("주의") ? "red" : ""}`}>{t}</span>)}
+              <div className="row" style={{ alignItems: "flex-start", gap: 12 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {d.image && <img src={d.image} alt="" style={{ width: 60, height: 60, borderRadius: 12, objectFit: "cover", flexShrink: 0 }} />}
+                <div style={{ flex: 1 }}>
+                  <div className="between">
+                    <b>{d.name}</b>
+                    {i === 0 && tab === "wearing" && <span className="badge blue">추천</span>}
+                  </div>
+                  <div className="row" style={{ marginTop: 6, flexWrap: "wrap" }}>
+                    {d.tags.map((t) => <span key={t} className={`badge ${t.includes("주의") ? "red" : ""}`}>{t}</span>)}
+                  </div>
+                </div>
               </div>
               <p className="xs muted" style={{ marginTop: 8, lineHeight: 1.6 }}>{d.summary}</p>
             </button>
@@ -91,6 +97,8 @@ export default function EyeDrops() {
       <Sheet open={!!drop} onClose={() => setDrop(null)}>
         {drop && (
           <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {drop.image && <img src={drop.image} alt="" style={{ width: "100%", height: 180, objectFit: "cover", borderRadius: 16, marginBottom: 14 }} />}
             <h3>{drop.name}</h3>
             <div className="row" style={{ flexWrap: "wrap", marginTop: -6 }}>
               {drop.tags.map((t) => <span key={t} className={`badge ${t.includes("주의") ? "red" : ""}`}>{t}</span>)}

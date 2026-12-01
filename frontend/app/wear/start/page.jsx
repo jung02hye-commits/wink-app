@@ -59,7 +59,7 @@ export default function WearStart() {
           {lenses.map((l) => (
             <button key={l.id} className="list-item" onClick={() => setLensId(l.id)}
               style={{ borderColor: lensId === l.id ? "var(--blue)" : undefined, borderWidth: lensId === l.id ? 2 : 1 }}>
-              <LensThumb color={l.product.color_hex} size={44} />
+              <LensThumb src={l.product.image_lens} color={l.product.color_hex} size={44} />
               <div>
                 <div className="small bold">{l.product.name} · {l.product.cycle}</div>
                 <div className="xs muted">{l.status === "사용 중" ? `사용 중 · 교체까지 D-${Math.max(l.d_day ?? 0, 0)}` : `미개봉 · ${l.quantity}쌍 남음`}</div>

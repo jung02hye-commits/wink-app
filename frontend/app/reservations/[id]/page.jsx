@@ -25,7 +25,7 @@ export default function ReservationDone() {
       </div>
       <div className="card section">
         <div className="row" style={{ marginBottom: 12 }}>
-          <LensThumb color={r.product.color_hex} size={48} />
+          <LensThumb src={r.product.image_lens} color={r.product.color_hex} size={48} />
           <div>
             <div className="small bold">{r.product.name} · {r.product.cycle}용</div>
             <div className="xs muted">{r.quantity}쌍 · 매장 결제</div>

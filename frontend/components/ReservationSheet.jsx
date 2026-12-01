@@ -63,7 +63,7 @@ export default function ReservationSheet({ open, onClose, product, defaultSph })
       <Sheet open={open && !picking} onClose={onClose}>
         <h3>픽업 예약</h3>
         <div className="row">
-          <LensThumb color={product.color_hex} size={48} />
+          <LensThumb src={product.image_lens} color={product.color_hex} size={48} />
           <div>
             <div className="small bold">{product.name} · {product.cycle}용</div>
             <div className="xs muted">{won(product.price)} · 매장 결제</div>

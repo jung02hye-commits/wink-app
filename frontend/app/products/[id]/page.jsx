@@ -26,9 +26,19 @@ export default function ProductDetail() {
   return (
     <div className="page no-tab" style={{ paddingBottom: 100 }}>
       <BackHeader title="" right={<span className="small muted">공유 · 장바구니</span>} />
-      <div style={{ background: `linear-gradient(135deg, #f3e9f2, #e3e6ff)`, padding: "36px 0", display: "grid", placeItems: "center" }}>
-        <LensThumb color={p.color_hex} size={220} />
+      {/* 상품 사진: 패키지 → 렌즈 (옆으로 넘기기) */}
+      <div style={{ display: "flex", overflowX: "auto", scrollSnapType: "x mandatory", scrollbarWidth: "none" }}>
+        {[p.image_pack, p.image_lens].filter(Boolean).map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt={p.name} style={{ width: "100%", flexShrink: 0, aspectRatio: "1", objectFit: "cover", scrollSnapAlign: "start" }} />
+        ))}
+        {!p.image_pack && (
+          <div style={{ width: "100%", background: "linear-gradient(135deg, #f3e9f2, #e3e6ff)", padding: "36px 0", display: "grid", placeItems: "center" }}>
+            <LensThumb color={p.color_hex} size={220} />
+          </div>
+        )}
       </div>
+      {p.image_pack && <div className="xs muted" style={{ textAlign: "center", marginTop: 6 }}>옆으로 넘겨서 렌즈 보기 ›</div>}
       <div className="pad" style={{ paddingTop: 18 }}>
         <div className="xs muted">{p.brand}</div>
         <h2 style={{ fontSize: 21, marginTop: 4 }}>{p.name} ({p.cycle}용)</h2>

@@ -5,9 +5,21 @@ from .db import now
 from .models import CYCLE_DAYS, EyeCheck, Lens, LensLog, Product, Reservation, Store, WearSession
 
 
+# 상품 이름 → 이미지 파일 (frontend/public/images/products/{key}-lens.jpg / -pack.jpg)
+IMAGE_KEYS = {
+    "OO 브라운": "oo-brown", "모카 브라운": "mocha-brown", "◇◇ 초코 원데이": "choco-oneday",
+    "허니 헤이즐": "honey-hazel", "소프트 초코": "soft-choco", "△△ 그레이 원데이": "gray-oneday",
+    "□□ 블랙 한달": "black-month", "로즈 핑크": "rose-pink", "샤인 블루": "shine-blue",
+    "뉴 라떼": "new-latte", "미스티 그레이": "misty-gray", "△△ 헤이즐 원데이": "hazel-oneday",
+}
+
+
 def product(p: Product) -> dict:
+    key = IMAGE_KEYS.get(p.name)
     return {
         "id": p.id,
+        "image_lens": f"/images/products/{key}-lens.jpg" if key else None,
+        "image_pack": f"/images/products/{key}-pack.jpg" if key else None,
         "brand": p.brand,
         "name": p.name,
         "cycle": p.cycle,

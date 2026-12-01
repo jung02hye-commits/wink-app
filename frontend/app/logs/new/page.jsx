@@ -88,7 +88,7 @@ export default function NewLog() {
       <BackHeader title="렌즈 로그 작성" right={<span className="small muted">임시 저장</span>} />
       <div className="pad">
         <div className="row">
-          <LensThumb color={lens.product.color_hex} size={56} />
+          <LensThumb src={lens.product.image_lens} color={lens.product.color_hex} size={56} />
           <div>
             <div className="bold">{lens.product.name} · {lens.product.cycle}</div>
             <div className="xs muted">{lens.opened_at ? `${md(lens.opened_at)} – ${md(lens.replace_at)}` : ""}</div>

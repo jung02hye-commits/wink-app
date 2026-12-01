@@ -61,7 +61,7 @@ export default function Store() {
             .filter((p) => !fit || p.water_content >= 50 || p.color_family === "브라운")
             .map((p) => (
               <Link key={p.id} href={`/products/${p.id}`} className="pcard">
-                <LensThumb color={p.color_hex} size={160} fluid />
+                <LensThumb src={p.image_pack} color={p.color_hex} size={160} fluid />
                 <div className="brand">{p.brand} · {p.cycle}</div>
                 <div className="name">{p.name}</div>
                 <div className="price">{won(p.price)}</div>

@@ -20,6 +20,7 @@ EYE_DROPS = [
     {
         "id": "A",
         "name": "제품 A · 인공눈물",
+        "image": "/images/drop-vial.jpg",
         "kind": "인공눈물",
         "while_wearing": True,
         "tags": ["착용 중 OK", "무보존제", "1회용"],
@@ -33,6 +34,7 @@ EYE_DROPS = [
     {
         "id": "B",
         "name": "제품 B · 인공눈물",
+        "image": "/images/drop-bottle.jpg",
         "kind": "인공눈물",
         "while_wearing": True,
         "tags": ["착용 중 OK", "다회용"],
@@ -46,6 +48,7 @@ EYE_DROPS = [
     {
         "id": "C",
         "name": "충혈 완화 안약",
+        "image": "/images/drop-bottle.jpg",
         "kind": "충혈 완화",
         "while_wearing": False,
         "tags": ["렌즈 뺀 뒤", "장기 사용 주의"],

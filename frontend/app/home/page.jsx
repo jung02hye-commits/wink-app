@@ -67,6 +67,18 @@ export default function Home() {
       </div>
 
       <div className="pad">
+        {/* 메인 배너 */}
+        <Link href="/store" onClick={() => track("click", "홈 메인 배너")}
+          style={{ display: "block", position: "relative", marginTop: 16, borderRadius: 18, overflow: "hidden", aspectRatio: "676 / 346", background: "#e3e6ff" }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/images/banner.jpg" alt="WINC 신상 컬러 렌즈" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+          <div style={{ position: "absolute", left: 18, top: 18, color: "var(--navy)" }}>
+            <div className="xs" style={{ fontWeight: 700, color: "var(--blue)" }}>이번 주 신상</div>
+            <div style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.35, marginTop: 4 }}>눈에 맞춘<br />데일리 컬러 렌즈</div>
+            <div className="xs" style={{ marginTop: 6, opacity: 0.8 }}>매장 픽업 예약 시 렌즈통 증정</div>
+          </div>
+        </Link>
+
         {/* 내 렌즈 보관함 */}
         <Link href="/record?tab=box" className="soft between" style={{ marginTop: 16 }}>
           <div className="row">
@@ -174,7 +186,7 @@ export default function Home() {
             {best.map((p) => (
               <Link key={p.id} href={`/products/${p.id}`} className="row">
                 <b style={{ width: 18, color: "var(--blue)" }}>{p.best_rank}</b>
-                <LensThumb color={p.color_hex} size={56} />
+                <LensThumb src={p.image_lens} color={p.color_hex} size={56} />
                 <div>
                   <div className="small" style={{ fontWeight: 500 }}>{p.name}</div>
                   <div className="xs muted">★{p.rating} · 리뷰 {p.review_count.toLocaleString()}</div>
@@ -206,7 +218,7 @@ export default function Home() {
 function ProductCard({ p }) {
   return (
     <Link href={`/products/${p.id}`} className="pcard">
-      <LensThumb color={p.color_hex} size={136} />
+      <LensThumb src={p.image_pack} color={p.color_hex} size={136} />
       <div className="brand">{p.brand}</div>
       <div className="name">{p.name}</div>
       <div className="price">{won(p.price)}</div>

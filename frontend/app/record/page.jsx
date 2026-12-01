@@ -63,7 +63,7 @@ function Box() {
       <div className="stack">
         {shown.map((l) => (
           <Link key={l.id} href={`/lenses/${l.id}`} className="list-item">
-            <LensThumb color={l.product.color_hex} size={52} />
+            <LensThumb src={l.product.image_lens} color={l.product.color_hex} size={52} />
             <div style={{ minWidth: 0 }}>
               <div className="row">
                 <span className="bold small">{l.product.name}</span>
@@ -188,7 +188,7 @@ function Logs() {
       <div className="stack" style={{ marginTop: 14 }}>
         {!logs ? <Loading /> : logs.map((g) => (
           <Link key={g.id} href={`/logs/${g.id}`} className="list-item">
-            <LensThumb color={g.product.color_hex} size={52} />
+            <LensThumb src={g.product.image_lens} color={g.product.color_hex} size={52} />
             <div style={{ minWidth: 0 }}>
               <div className="row">
                 <span className="bold small">{g.product.name}</span>

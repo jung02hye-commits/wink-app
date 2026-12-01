@@ -35,7 +35,7 @@ export default function Recommend() {
           {data.items.map(({ product: p, similarity, reasons }) => (
             <Link key={p.id} href={`/products/${p.id}`} className="card" onClick={() => track("click", `추천 렌즈 · ${p.name}`)}>
               <div className="row">
-                <LensThumb color={p.color_hex} size={64} />
+                <LensThumb src={p.image_pack} color={p.color_hex} size={64} />
                 <div>
                   <div className="bold">{p.name} · {p.cycle}</div>
                   <div className="xs muted">{won(p.price)} · ★{p.rating}</div>

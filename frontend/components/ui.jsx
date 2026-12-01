@@ -55,8 +55,16 @@ export function Sheet({ open, onClose, children }) {
   );
 }
 
-export function LensThumb({ color = "#8A5B3A", size = 52, fluid = false }) {
+export function LensThumb({ color = "#8A5B3A", size = 52, fluid = false, src = null }) {
+  const [broken, setBroken] = useState(false);
   const r = size * 0.22;
+  if (src && !broken) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={src} alt="" onError={() => setBroken(true)} className="thumb"
+        style={{ ...(fluid ? { width: "100%", aspectRatio: "1" } : { width: size, height: size }), objectFit: "cover", display: "block" }} />
+    );
+  }
   return (
     <div className="thumb" style={fluid ? { width: "100%", aspectRatio: "1" } : { width: size, height: size }}>
       <svg width={size * 0.8} height={size * 0.6} viewBox="0 0 80 60">

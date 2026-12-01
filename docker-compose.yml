@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-wink}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wink}
@@ -16,24 +17,26 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped # DB보다 먼저 켜져서 꺼져도 자동으로 다시 시작
     environment:
       DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-wink}:${POSTGRES_PASSWORD:-wink}@db:5432/${POSTGRES_DB:-wink}
-      CORS_ORIGINS: http://localhost:3000
     depends_on:
       db:
         condition: service_healthy
     ports:
-      - "${BACKEND_PORT:-8000}:8000"
+      - "${BACKEND_PORT:-8100}:8000"
 
   frontend:
     build:
       context: ./frontend
       args:
         API_URL: http://backend:8000
+    restart: unless-stopped
     depends_on:
       - backend
     ports:
-      - "${FRONTEND_PORT:-3000}:3000"
+      # 다른 프로젝트(보통 3000번)와 겹치지 않게 3100번 사용
+      - "${FRONTEND_PORT:-3100}:3000"
 
 volumes:
   db-data:

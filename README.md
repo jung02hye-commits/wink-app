@@ -30,14 +30,14 @@ docker compose up --build
 ```
 
 - 처음엔 이미지를 받느라 3~5분 걸려요. `frontend-1 | ✓ Ready` 가 보이면 준비 끝.
-- 브라우저에서 **<http://localhost:3000>** 열기 → 온보딩(눈 깜빡임) 후 홈으로 이동해요.
+- 브라우저에서 **<http://localhost:3100>** 열기 → 온보딩(눈 깜빡임) 후 홈으로 이동해요.
 - 크롬 개발자도구(⌥⌘I) → 휴대폰 아이콘을 누르면 모바일 화면으로 볼 수 있어요.
-- API 문서: <http://localhost:8000/docs>
+- API 문서: <http://localhost:8100/docs>
 
 종료는 터미널에서 `Ctrl + C`, 완전히 내리려면 `docker compose down`.
 
 ### 휴대폰으로 테스트하기
-노트북과 휴대폰이 **같은 와이파이**에 있으면 휴대폰 브라우저에서 `http://<노트북 IP>:3000` 으로 접속돼요.
+노트북과 휴대폰이 **같은 와이파이**에 있으면 휴대폰 브라우저에서 `http://<노트북 IP>:3100` 으로 접속돼요.
 - 맥: 시스템 설정 › Wi-Fi › 세부사항에서 IP 확인 (예: `192.168.0.12`)
 - 윈도우: `ipconfig` → IPv4 주소
 
@@ -48,7 +48,7 @@ docker compose up --build
 ### 참여자 바꿀 때마다
 1. 하단 탭 **마이윙크 › 🧪 UT 도구**에서 참여자 이름 입력 후 **저장** (예: `P1 김OO`)
 2. **데이터 초기화** → 모든 기록이 처음 상태(정유나 님 시나리오)로 돌아가요
-3. 주소창에 `localhost:3000` 다시 입력해서 온보딩부터 시작
+3. 주소창에 `localhost:3100` 다시 입력해서 온보딩부터 시작
 
 ### 테스크 (Figma 기준)
 
@@ -83,7 +83,7 @@ wink-app/
 
 ## 5. 자주 생기는 문제
 
-- **포트가 이미 사용 중** (`port is already allocated`): `.env.example`을 `.env`로 복사해서 `FRONTEND_PORT=3001` 처럼 바꾸고 다시 실행
+- **포트가 이미 사용 중** (`port is already allocated`): `.env.example`을 `.env`로 복사해서 `FRONTEND_PORT=3200` 처럼 바꾸고 다시 실행
 - **DB를 완전히 새로 만들고 싶을 때**: `docker compose down -v` 후 `docker compose up --build`
 - **코드 수정이 반영 안 될 때**: `docker compose up --build` (빌드 다시)
 - **화면이 계속 "불러오는 중…"**: 백엔드가 아직 뜨는 중일 수 있어요. 터미널에 `backend-1 | Application startup complete` 가 보일 때까지 기다리기

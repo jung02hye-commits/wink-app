@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { LensThumb, Loading } from "@/components/ui";
 import { api } from "@/lib/api";
-import { mdw } from "@/lib/format";
+import { mdw, powerLine } from "@/lib/format";
+import { track } from "@/lib/track";
 
 // 예약 완료 (Figma 1-4 / 3-10)
 export default function ReservationDone() {
@@ -31,7 +32,7 @@ export default function ReservationDone() {
             <div className="xs muted">{r.quantity}쌍 · 매장 결제</div>
           </div>
         </div>
-        <div className="kv"><span>도수</span><span>L {r.sph_left} / R {r.sph_right}</span></div>
+        <div className="kv"><span>도수</span><span>{powerLine(r)}</span></div>
         <div className="kv"><span>매장</span><span>{r.store.name}</span></div>
         <div className="kv"><span>픽업 날짜</span><span>{mdw(r.pickup_date)}</span></div>
       </div>
@@ -39,6 +40,11 @@ export default function ReservationDone() {
         받은 렌즈는 <b style={{ color: "var(--dark)" }}>기록 › 보관함</b>에 자동으로 등록돼요. 개봉하면 교체일을 알려 드려요.
       </div>
       <div className="stack section">
+        {r.lens_id && r.lens_status === "미개봉" && (
+          <Link className="btn blue" href={`/lenses/${r.lens_id}`} onClick={() => track("click", "예약 완료 · 렌즈 받았어요 · 바로 개봉하기")}>
+            렌즈 받았어요 · 바로 개봉하기
+          </Link>
+        )}
         <Link className="btn primary" href="/record?tab=box">보관함에서 보기</Link>
         <Link className="btn outline" href="/home">홈으로</Link>
       </div>

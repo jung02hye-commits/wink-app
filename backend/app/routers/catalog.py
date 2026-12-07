@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 
 from .. import serializers as S
 from ..db import get_db, now
-from ..models import Lens, Product, Reservation, Store
+from ..models import EyeInfo, Lens, Product, Reservation, Store
 
 router = APIRouter(prefix="/api", tags=["catalog"])
 
@@ -50,10 +50,26 @@ def list_stores(db: Session = Depends(get_db)):
     return [S.store(s) for s in db.query(Store).order_by(Store.id).all()]
 
 
+# 난시: 원주(CYL)와 축(AXIS)
+CYL_VALUES = ["-0.75", "-1.25", "-1.75", "-2.25"]
+AXIS_VALUES = [str(a) for a in range(10, 181, 10)]
+
+
 @router.get("/sph-options")
 def sph_options():
     # 고도수는 주문 후 수령(3일 소요)
     return [{"value": v, "instant": float(v) >= -6.0} for v in SPH_VALUES]
+
+
+@router.get("/power-options")
+def power_options():
+    """도수 선택지: 근시(SPH) + 난시 원주(CYL) · 축(AXIS)"""
+    return {
+        "sph": sph_options(),
+        # 난시 렌즈는 매장 재고가 적어 -1.75 이상은 주문 후 수령
+        "cyl": [{"value": v, "instant": float(v) > -1.75} for v in CYL_VALUES],
+        "axis": [{"value": v, "instant": True} for v in AXIS_VALUES],
+    }
 
 
 @router.get("/pickup-dates")
@@ -67,24 +83,43 @@ class ReservationIn(BaseModel):
     store_id: int
     sph_left: str
     sph_right: str
+    cyl_left: str | None = None
+    cyl_right: str | None = None
+    axis_left: str | None = None
+    axis_right: str | None = None
     quantity: int = Field(1, ge=1, le=10)
     pickup_date: date
+    save_to_eye_info: bool = False  # 바꾼 도수를 내 눈 정보에도 저장
 
 
 @router.post("/reservations")
 def create_reservation(body: ReservationIn, db: Session = Depends(get_db)):
     if body.sph_left not in SPH_VALUES or body.sph_right not in SPH_VALUES:
         raise HTTPException(400, "도수를 선택해 주세요")
+    for cyl, axis in ((body.cyl_left, body.axis_left), (body.cyl_right, body.axis_right)):
+        if cyl and (cyl not in CYL_VALUES or axis not in AXIS_VALUES):
+            raise HTTPException(400, "난시는 원주와 축을 모두 선택해 주세요")
     product = db.get(Product, body.product_id)
     store = db.get(Store, body.store_id)
     if not product or not store:
         raise HTTPException(404, "상품 또는 매장을 찾을 수 없어요")
-    r = Reservation(**body.model_dump())
+    data = body.model_dump(exclude={"save_to_eye_info"})
+    # 원주가 없으면 축도 비움
+    if not data["cyl_left"]:
+        data["axis_left"] = None
+    if not data["cyl_right"]:
+        data["axis_right"] = None
+    r = Reservation(**data)
     db.add(r)
+    power = {k: data[k] for k in ("sph_left", "sph_right", "cyl_left", "cyl_right", "axis_left", "axis_right")}
     # UT 편의: 예약한 렌즈를 바로 보관함(미개봉)에 등록 → 픽업 후 흐름을 이어서 테스트할 수 있게
-    db.add(Lens(product_id=product.id, store_id=store.id, status="미개봉",
-                sph_left=body.sph_left, sph_right=body.sph_right, quantity=body.quantity,
-                pickup_date=body.pickup_date))
+    db.add(Lens(product_id=product.id, store_id=store.id, status="미개봉", quantity=body.quantity,
+                pickup_date=body.pickup_date, **power))
+    if body.save_to_eye_info:
+        info = db.query(EyeInfo).first()
+        if info:
+            for k, v in power.items():
+                setattr(info, k, v)
     db.commit()
     db.refresh(r)
     return S.reservation(r)
@@ -101,4 +136,10 @@ def get_reservation(rid: int, db: Session = Depends(get_db)):
     r = db.get(Reservation, rid)
     if not r:
         raise HTTPException(404, "예약을 찾을 수 없어요")
-    return S.reservation(r)
+    out = S.reservation(r)
+    # 이 예약으로 보관함에 들어간 렌즈 (예약 완료 화면의 '받았어요 · 개봉하기' 버튼용)
+    lens = (db.query(Lens).filter(Lens.product_id == r.product_id, Lens.pickup_date == r.pickup_date,
+                                  Lens.sph_left == r.sph_left).order_by(Lens.id.desc()).first())
+    out["lens_id"] = lens.id if lens else None
+    out["lens_status"] = lens.status if lens else None
+    return out

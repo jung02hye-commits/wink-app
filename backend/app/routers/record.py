@@ -17,7 +17,8 @@ router = APIRouter(prefix="/api", tags=["record"])
 def list_lenses(db: Session = Depends(get_db)):
     order = {"사용 중": 0, "미개봉": 1, "사용 완료": 2}
     rows = db.query(Lens).all()
-    rows.sort(key=lambda l: (order.get(l.status, 9), -(l.id)))
+    # 방금 받은 렌즈를 맨 위에 → 사용 중 → 미개봉 → 사용 완료
+    rows.sort(key=lambda l: (0 if S.is_new_lens(l) else 1, order.get(l.status, 9), -(l.id)))
     return [S.lens(l) for l in rows]
 
 
@@ -212,7 +213,7 @@ def list_logs(filter: str = "전체", sort: str = "latest", db: Session = Depend
 def get_log(log_id: int, db: Session = Depends(get_db)):
     g = db.get(LensLog, log_id)
     if not g:
-        raise HTTPException(404, "로그를 찾을 수 없어요")
+        raise HTTPException(404, "렌즈 기록을 찾을 수 없어요")
     return S.lens_log(g)
 
 

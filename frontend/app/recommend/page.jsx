@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { won } from "@/lib/format";
 import { track } from "@/lib/track";
 
-// 로그 기반 추천 (Figma 3-7)
+// 기록 기반 추천 (Figma 3-7)
 export default function Recommend() {
   const [data, setData] = useState(null);
   useEffect(() => {
@@ -15,12 +15,12 @@ export default function Recommend() {
     api.get(`/recommendations${base ? `?base_log_id=${base}` : ""}`).then(setData);
   }, []);
   if (!data) return <Loading />;
-  if (!data.base) return <div className="pad muted" style={{ paddingTop: 40 }}>렌즈 로그가 없어요</div>;
+  if (!data.base) return <div className="pad muted" style={{ paddingTop: 40 }}>렌즈 기록가 없어요</div>;
   const b = data.base;
 
   return (
     <div className="page">
-      <BackHeader title="로그 기반 추천" />
+      <BackHeader title="기록 기반 추천" />
       <div className="pad">
         <div className="soft">
           <div className="xs muted">‘{b.product.name}’ 기준</div>

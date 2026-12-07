@@ -39,3 +39,13 @@ export function wearState(minutes, recommendedHours = 8) {
 }
 
 export const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+
+// 도수 표시: "-3.25" 또는 "-3.25 · 난시 -0.75 × 180°"
+export function eyePower(x, side) {
+  const s = x[`sph_${side}`];
+  const c = x[`cyl_${side}`];
+  const a = x[`axis_${side}`];
+  return c ? `${s} · 난시 ${c} × ${a}°` : s;
+}
+
+export const powerLine = (x) => `L ${eyePower(x, "left")} / R ${eyePower(x, "right")}`;

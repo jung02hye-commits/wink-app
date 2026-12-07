@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LensThumb, Loading, TabBar } from "@/components/ui";
 import { api } from "@/lib/api";
-import { hm, hhmm, md, mdw, stars, weekday } from "@/lib/format";
+import { hm, hhmm, md, mdw, stars, weekday, powerLine } from "@/lib/format";
 import { track } from "@/lib/track";
 
-const TABS = [["box", "보관함"], ["calendar", "착용 캘린더"], ["log", "렌즈 로그"]];
+const TABS = [["box", "보관함"], ["calendar", "착용 캘린더"], ["log", "렌즈 기록"]];
 
 export default function Record() {
   const [tab, setTab] = useState(null);
@@ -62,20 +62,23 @@ function Box() {
       <p className="xs muted" style={{ margin: "14px 0 10px" }}>윙크에서 픽업한 렌즈는 자동으로 등록돼요</p>
       <div className="stack">
         {shown.map((l) => (
-          <Link key={l.id} href={`/lenses/${l.id}`} className="list-item">
+          <Link key={l.id} href={`/lenses/${l.id}`} className="list-item"
+            style={l.is_new ? { borderColor: "var(--blue)", background: "var(--blue-soft)" } : undefined}>
             <LensThumb src={l.product.image_lens} color={l.product.color_hex} size={52} />
             <div style={{ minWidth: 0 }}>
               <div className="row">
                 <span className="bold small">{l.product.name}</span>
                 <span className={`badge ${l.status === "사용 중" ? "soft-blue" : ""}`}>{l.status}</span>
+                {l.is_new && <span className="badge blue">NEW · 방금 받음</span>}
               </div>
               <div className="xs muted" style={{ marginTop: 3 }}>
-                {l.product.cycle} · L {l.sph_left} / R {l.sph_right} · {l.quantity}{l.product.cycle === "원데이" ? "쌍" : "쌍"}
+                {l.product.cycle} · {powerLine(l)} · {l.quantity}{l.product.cycle === "원데이" ? "쌍" : "쌍"}
               </div>
               <div className="xs muted">
                 {l.status === "사용 중" && l.d_day !== null ? `교체까지 D-${Math.max(l.d_day, 0)} · ${md(l.replace_at)} 교체` :
                   l.pickup_date ? `${md(l.pickup_date)} 픽업${l.store ? ` · ${l.store.name}` : ""}` : ""}
               </div>
+              {l.is_new && <div className="xs bold" style={{ color: "var(--blue)", marginTop: 2 }}>눌러서 개봉하기 ›</div>}
             </div>
             <span className="chev">›</span>
           </Link>
@@ -202,7 +205,7 @@ function Logs() {
           </Link>
         ))}
       </div>
-      <Link className="btn primary" style={{ marginTop: 16 }} href="/logs/new" onClick={() => track("click", "렌즈 로그 · 로그 작성")}>로그 작성</Link>
+      <Link className="btn primary" style={{ marginTop: 16 }} href="/logs/new" onClick={() => track("click", "렌즈 기록 · 로그 작성")}>렌즈 기록 쓰기</Link>
     </div>
   );
 }

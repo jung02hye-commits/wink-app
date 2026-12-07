@@ -54,12 +54,22 @@ export default function EyePhoto() {
       <BackHeader title="눈 사진 촬영" />
       <div className="pad">
         {!ready ? (
-          <div style={{ position: "relative", height: 300, borderRadius: 20, background: "#1b1c30", display: "grid", placeItems: "center", overflow: "hidden" }}>
-            <svg width="260" height="140" viewBox="0 0 260 140">
-              <path d="M10 70c70-70 170-70 240 0-70 70-170 70-240 0z" fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="8 6" />
-              <circle cx="130" cy="70" r="34" fill="none" stroke="#fff" strokeWidth="2" opacity="0.6" />
+          <div style={{ position: "relative", height: 320, borderRadius: 20, background: "#1b1c30", display: "grid", placeItems: "center", overflow: "hidden" }}>
+            {/* 얼굴 위치 가이드: 얼굴 윤곽 + 두 눈 */}
+            <svg width="300" height="280" viewBox="0 0 300 280">
+              <ellipse cx="150" cy="150" rx="112" ry="132" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="6 6" opacity="0.45" />
+              {[96, 204].map((cx) => (
+                <g key={cx}>
+                  <path d={`M${cx - 44} 128c26-28 62-28 88 0-26 28-62 28-88 0z`} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="7 5" />
+                  <circle cx={cx} cy="128" r="15" fill="none" stroke="#fff" strokeWidth="2" opacity="0.7" />
+                </g>
+              ))}
+              <path d="M150 150v30M138 196c8 6 16 6 24 0" fill="none" stroke="#fff" strokeWidth="2" opacity="0.3" strokeLinecap="round" />
             </svg>
-            <div className="xs" style={{ position: "absolute", bottom: 14, color: "#fff", opacity: 0.8 }}>눈 모양 가이드에 맞춰 주세요</div>
+            <div className="xs" style={{ position: "absolute", top: 14, left: 0, right: 0, textAlign: "center", color: "#fff", opacity: 0.85 }}>
+              얼굴을 가운데 두고 두 눈을 점선에 맞춰 주세요
+            </div>
+            <div className="xs" style={{ position: "absolute", bottom: 14, color: "#8ee6c4", fontWeight: 700 }}>● 휴대폰은 얼굴에서 한 뼘 거리</div>
           </div>
         ) : (
           <div style={{ position: "relative" }}>
@@ -76,7 +86,7 @@ export default function EyePhoto() {
         )}
 
         <div className="soft xs" style={{ marginTop: 14, lineHeight: 1.8 }}>
-          ① 렌즈를 뺀 상태로 &nbsp;② 밝은 곳에서 &nbsp;③ 정면을 보고 눈을 크게 떠 주세요
+          ① 렌즈를 뺀 상태로 &nbsp;② 밝은 곳에서 &nbsp;③ 얼굴 정면이 화면 가운데 오게 하고 두 눈을 크게 떠 주세요
         </div>
 
         {/* 폰에서는 카메라가 열리고, 노트북에서는 파일 선택이 열려요 */}

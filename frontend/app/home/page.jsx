@@ -79,6 +79,23 @@ export default function Home() {
           </div>
         </Link>
 
+        {/* 픽업 완료 알림 → 방금 받은 렌즈 바로 개봉 */}
+        {home.new_lens && (
+          <Link href={`/lenses/${home.new_lens.id}`} className="card between"
+            style={{ marginTop: 16, borderColor: "var(--blue)", background: "var(--blue-soft)" }}
+            onClick={() => track("click", `홈 · 방금 받은 렌즈 개봉하기 · ${home.new_lens.product.name}`)}>
+            <div className="row">
+              <LensThumb src={home.new_lens.product.image_lens} color={home.new_lens.product.color_hex} size={48} />
+              <div>
+                <div className="xs" style={{ color: "var(--blue)", fontWeight: 700 }}>🔔 픽업 완료</div>
+                <div className="bold small">{home.new_lens.product.name}을 받았어요</div>
+                <div className="xs muted">개봉하면 교체일을 알려 드려요</div>
+              </div>
+            </div>
+            <span className="btn blue sm" style={{ width: "auto", padding: "0 12px", whiteSpace: "nowrap" }}>개봉하기</span>
+          </Link>
+        )}
+
         {/* 내 렌즈 보관함 */}
         <Link href="/record?tab=box" className="soft between" style={{ marginTop: 16 }}>
           <div className="row">
@@ -110,8 +127,8 @@ export default function Home() {
             <button className="soft" style={{ textAlign: "center", background: "var(--blue-soft)" }}
               onClick={() => { track("click", "홈 · 로그 작성"); router.push("/logs/new"); }}>
               <div style={{ fontSize: 20 }}>✎</div>
-              <div className="bold" style={{ marginTop: 4 }}>로그 작성</div>
-              <div className="xs muted">로그 · 재구매</div>
+              <div className="bold" style={{ marginTop: 4 }}>렌즈 기록 쓰기</div>
+              <div className="xs muted">다 쓴 렌즈 · 재구매</div>
             </button>
           </div>
         </div>

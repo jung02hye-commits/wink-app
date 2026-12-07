@@ -5,7 +5,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackHeader, LensThumb, Loading, Sheet, Toast } from "@/components/ui";
 import { api } from "@/lib/api";
-import { md, mdw } from "@/lib/format";
+import { md, mdw, powerLine } from "@/lib/format";
 import { track } from "@/lib/track";
 
 // 렌즈 정보 (Figma 1-8) → 개봉 → 1-9 착용 연결 → 1-10 교체일 확인
@@ -63,7 +63,7 @@ export default function LensDetail() {
             <LensThumb src={lens.product.image_lens} color={lens.product.color_hex} size={56} />
             <div>
               <div className="bold">{lens.product.name}</div>
-              <div className="xs muted">{lens.product.cycle}용 · L {lens.sph_left} / R {lens.sph_right}</div>
+              <div className="xs muted">{lens.product.cycle}용 · {powerLine(lens)}</div>
             </div>
             <span className="badge soft-blue" style={{ marginLeft: "auto" }}>착용 중</span>
           </div>
@@ -97,7 +97,7 @@ export default function LensDetail() {
         </div>
         <div className="card section">
           <div className="kv"><span>착용 주기</span><span>{lens.product.cycle} ({lens.cycle_days}일)</span></div>
-          <div className="kv"><span>도수</span><span>L {lens.sph_left} / R {lens.sph_right}</span></div>
+          <div className="kv"><span>도수</span><span>{powerLine(lens)}</span></div>
           <div className="kv"><span>그래픽 직경</span><span>{lens.product.graphic_diameter}mm</span></div>
           <div className="kv"><span>수량</span><span>{lens.quantity}쌍</span></div>
           {lens.pickup_date && <div className="kv"><span>픽업</span><span>{md(lens.pickup_date)}{lens.store ? ` · ${lens.store.name}` : ""}</span></div>}
@@ -120,7 +120,7 @@ export default function LensDetail() {
         {lens.status === "사용 중" && (
           <div className="stack section">
             <Link className="btn primary" href="/wear/start">착용 시작</Link>
-            <Link className="btn outline" href="/logs/new">다 썼어요 · 로그 작성</Link>
+            <Link className="btn outline" href="/logs/new">다 썼어요 · 렌즈 기록 쓰기</Link>
           </div>
         )}
       </div>

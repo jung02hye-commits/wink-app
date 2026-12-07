@@ -13,7 +13,7 @@ const HOURS = ["4시간 미만", "4~6시간", "6~8시간", "8시간 이상"];
 const ISSUES = ["건조함", "뻑뻑함", "이물감", "흐릿함", "충혈", "없었어요"];
 const COLOR = ["만족", "보통", "아쉬움"];
 
-// 렌즈 로그 작성 (Figma 3-2) — 필수 6문항을 모두 탭으로 답한다
+// 렌즈 기록 쓰기 (Figma 3-2) — 필수 6문항을 모두 탭으로 답한다
 export default function NewLog() {
   const router = useRouter();
   const [target, setTarget] = useState(undefined);
@@ -38,10 +38,10 @@ export default function NewLog() {
   if (target === null) {
     return (
       <div className="page no-tab">
-        <BackHeader title="렌즈 로그 작성" />
+        <BackHeader title="렌즈 기록 쓰기" />
         <div className="pad" style={{ textAlign: "center", paddingTop: 60 }}>
-          <p className="muted">로그를 남길 렌즈가 없어요</p>
-          <Link className="btn primary section" href="/record?tab=log">렌즈 로그 보기</Link>
+          <p className="muted">기록을 남길 렌즈가 없어요</p>
+          <Link className="btn primary section" href="/record?tab=log">렌즈 기록 보기</Link>
         </div>
       </div>
     );
@@ -85,7 +85,7 @@ export default function NewLog() {
 
   return (
     <div className="page no-tab" style={{ paddingBottom: 0 }}>
-      <BackHeader title="렌즈 로그 작성" right={<span className="small muted">임시 저장</span>} />
+      <BackHeader title="렌즈 기록 쓰기" right={<span className="small muted">임시 저장</span>} />
       <div className="pad">
         <div className="row">
           <LensThumb src={lens.product.image_lens} color={lens.product.color_hex} size={56} />
@@ -140,7 +140,7 @@ export default function NewLog() {
           <span>필수 6개 중 {answered}개 완료</span>
           <div className="progress" style={{ width: 120, margin: 0 }}><i style={{ width: `${(answered / 6) * 100}%`, background: "var(--blue)" }} /></div>
         </div>
-        <button className="btn primary" disabled={answered < 6} onClick={save}>로그 저장</button>
+        <button className="btn primary" disabled={answered < 6} onClick={save}>기록 저장</button>
       </div>
       <Toast message={toast} onDone={() => setToast("")} />
     </div>

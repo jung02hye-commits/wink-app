@@ -50,10 +50,30 @@ def reservation(r: Reservation) -> dict:
         "store": store(r.store),
         "sph_left": r.sph_left,
         "sph_right": r.sph_right,
+        **power_extra(r),
         "quantity": r.quantity,
         "pickup_date": r.pickup_date.isoformat(),
         "status": r.status,
         "created_at": r.created_at.isoformat(),
+    }
+
+
+def power_extra(x) -> dict:
+    """난시(원주 · 축) — 없으면 None"""
+    return {k: getattr(x, k, None) for k in ("cyl_left", "cyl_right", "axis_left", "axis_right")}
+
+
+def is_new_lens(l: Lens) -> bool:
+    """최근 3일 안에 받은(받을) 미개봉 렌즈 = 방금 받은 렌즈"""
+    if l.status != "미개봉" or not l.pickup_date:
+        return False
+    return (now().date() - l.pickup_date).days <= 3
+
+
+def eye_info(e) -> dict:
+    return {
+        "sph_left": e.sph_left, "sph_right": e.sph_right, **power_extra(e),
+        "eye_color": e.eye_color, "tone": e.tone, "note": e.note,
     }
 
 
@@ -71,6 +91,8 @@ def lens(l: Lens) -> dict:
         "status": l.status,
         "sph_left": l.sph_left,
         "sph_right": l.sph_right,
+        **power_extra(l),
+        "is_new": is_new_lens(l),
         "quantity": l.quantity,
         "pickup_date": l.pickup_date.isoformat() if l.pickup_date else None,
         "opened_at": l.opened_at.isoformat() if l.opened_at else None,

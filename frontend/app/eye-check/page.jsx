@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { BackHeader, Toast } from "@/components/ui";
+import { BackHeader, EyeIcon, Toast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/eyeDraft";
 import { hm } from "@/lib/format";
@@ -10,9 +10,9 @@ import { track } from "@/lib/track";
 
 const FEELINGS = ["편안", "괜찮음", "보통", "불편", "아픔"];
 const SYMPTOMS = ["건조함", "뻑뻑함", "충혈", "이물감", "가려움", "흐릿함", "없음"];
-const LEVEL_COLOR = { 낮음: "var(--green)", 보통: "var(--orange)", 높음: "var(--red)" };
 
-// 착용 종료 → 눈 상태 기록 (Figma 2-5) — Q3 사진 체크는 2-6 ~ 2-8로 이어진다
+// 착용 종료 → 눈 상태 기록 (Figma 2-5)
+// UT 개선: 메모까지 먼저 저장하고, 저장한 뒤에 사진 체크(2-6 ~ 2-8)를 제안한다.
 export default function EyeCheck() {
   const router = useRouter();
   const [sessionId, setSessionId] = useState(null);
@@ -20,20 +20,21 @@ export default function EyeCheck() {
   const [feeling, setFeeling] = useState("");
   const [symptoms, setSymptoms] = useState([]);
   const [memo, setMemo] = useState("");
-  const [photo, setPhoto] = useState(null);
+  const [saved, setSaved] = useState(false);
   const [ready, setReady] = useState(false);
   const [toast, setToast] = useState("");
 
   useEffect(() => {
     const sid = new URLSearchParams(window.location.search).get("session");
     const d = loadDraft() || {};
-    if (sid && d.sessionId && String(d.sessionId) !== sid) clearDraft(); // 다른 착용 기록이면 새로 시작
-    const draft = sid && d.sessionId && String(d.sessionId) !== sid ? {} : d;
+    // 이미 저장한 기록이거나 다른 착용 기록이면 새로 시작
+    const stale = d.saved || (sid && d.sessionId && String(d.sessionId) !== sid);
+    if (stale) clearDraft();
+    const draft = stale ? {} : d;
     setSessionId(sid ? Number(sid) : draft.sessionId || null);
     setFeeling(draft.feeling || "");
     setSymptoms(draft.symptoms || []);
     setMemo(draft.memo || "");
-    setPhoto(draft.photo || null);
     setReady(true);
     api.get("/wear/history?days=1").then((h) => {
       const s = h.days[0]?.sessions?.slice(-1)[0];
@@ -41,10 +42,10 @@ export default function EyeCheck() {
     });
   }, []);
 
-  // 답할 때마다 임시 저장 (사진 체크 다녀와도 유지)
+  // 답할 때마다 임시 저장
   useEffect(() => {
-    if (ready) saveDraft({ sessionId, feeling, symptoms, memo });
-  }, [ready, sessionId, feeling, symptoms, memo]);
+    if (ready && !saved) saveDraft({ sessionId, feeling, symptoms, memo });
+  }, [ready, saved, sessionId, feeling, symptoms, memo]);
 
   const toggle = (s) => {
     if (s === "없음") return setSymptoms(symptoms.includes("없음") ? [] : ["없음"]);
@@ -53,7 +54,7 @@ export default function EyeCheck() {
   };
 
   const save = async () => {
-    track("click", `눈 상태 저장 · ${feeling} · ${symptoms.join(",")}${photo ? ` · 사진 ${photo.score}` : ""}`);
+    track("click", `눈 상태 저장 · ${feeling} · ${symptoms.join(",")}${memo ? " · 메모 있음" : ""}`);
     try {
       await api.post("/eye-checks", {
         session_id: sessionId,
@@ -61,18 +62,56 @@ export default function EyeCheck() {
         symptoms: symptoms.filter((s) => s !== "없음"),
         memo,
       });
-      clearDraft();
-      router.replace("/home");
+      // 사진 분석이 증상을 참고할 수 있게 답은 남겨 두고 '저장됨' 표시
+      saveDraft({ sessionId, feeling, symptoms, memo, saved: true });
+      setSaved(true);
     } catch (e) {
       setToast(e.message);
     }
   };
 
+  const goHome = () => {
+    clearDraft();
+    router.replace("/home");
+  };
+
   const over = minutes ? minutes - 480 : 0;
+
+  // 저장 완료 → 사진 체크 제안
+  if (saved) {
+    const worry = ["불편", "아픔"].includes(feeling) || symptoms.some((s) => ["충혈", "건조함", "뻑뻑함", "이물감"].includes(s));
+    return (
+      <div className="page no-tab">
+        <BackHeader title="착용 종료" onBack={goHome} />
+        <div className="pad" style={{ textAlign: "center", paddingTop: 24 }}>
+          <div style={{ display: "grid", placeItems: "center" }}><EyeIcon state="rest" size={72} /></div>
+          <h2 style={{ fontSize: 21, marginTop: 16 }}>오늘 눈 상태를 기록했어요</h2>
+          <p className="small muted" style={{ marginTop: 6 }}>
+            {feeling}{symptoms.filter((s) => s !== "없음").length ? ` · ${symptoms.filter((s) => s !== "없음").join(" · ")}` : ""}
+            {memo ? ` · “${memo.slice(0, 20)}${memo.length > 20 ? "…" : ""}”` : ""}
+          </p>
+
+          <div className="card section" style={{ textAlign: "left", borderColor: "var(--blue)" }}>
+            <div className="row">
+              <span style={{ fontSize: 26 }}>📷</span>
+              <div>
+                <div className="bold small">{worry ? "사진으로 충혈도도 확인해 볼까요?" : "사진으로 눈 상태도 확인해 볼까요?"}</div>
+                <div className="xs muted">사진 한 장으로 충혈 · 건조 징후를 보고 맞춤 안약을 알려 드려요 (선택)</div>
+              </div>
+            </div>
+            <button className="btn blue" style={{ marginTop: 14 }} onClick={() => { track("click", "저장 후 · 사진으로 눈 체크"); router.push("/eye-photo"); }}>
+              사진으로 눈 체크하기
+            </button>
+          </div>
+          <button className="btn outline section" onClick={() => { track("click", "저장 후 · 홈으로"); goHome(); }}>괜찮아요, 홈으로</button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page no-tab">
-      <BackHeader title="착용 종료" onBack={() => router.push("/home")} />
+      <BackHeader title="착용 종료" onBack={goHome} />
       <div className="pad">
         {minutes !== undefined && (
           <div className="soft small">
@@ -93,32 +132,11 @@ export default function EyeCheck() {
           </div>
         </div>
         <div className="q">
-          <div className="q-title">Q3. 사진으로 눈 체크 <span className="opt">선택</span></div>
-          {photo ? (
-            <div className="list-item">
-              <span style={{ fontSize: 22 }}>📷</span>
-              <div>
-                <div className="small bold">충혈도 <span style={{ color: LEVEL_COLOR[photo.level] }}>{photo.score} · {photo.level}</span></div>
-                <div className="xs muted">사진 체크 완료</div>
-              </div>
-              <div className="row" style={{ marginLeft: "auto" }}>
-                <button className="chip" style={{ height: 30, fontSize: 12 }} onClick={() => router.push(`/eye-analysis/${photo.id}`)}>결과</button>
-                <button className="chip" style={{ height: 30, fontSize: 12 }} onClick={() => router.push(`/eye-drops?photo=${photo.id}`)}>안약</button>
-              </div>
-            </div>
-          ) : (
-            <button className="list-item" onClick={() => { track("click", "Q3 사진으로 눈 체크"); router.push("/eye-photo"); }}>
-              <span style={{ fontSize: 22 }}>📷</span>
-              <div><div className="small bold">사진 한 장으로 충혈도를 확인해요</div><div className="xs muted">AI가 충혈 · 건조 징후를 분석해 맞춤 안약을 알려 드려요</div></div>
-              <span className="chev">›</span>
-            </button>
-          )}
-        </div>
-        <div className="q">
-          <div className="q-title">Q4. 메모 <span className="opt">선택</span></div>
+          <div className="q-title">Q3. 메모 <span className="opt">선택</span></div>
           <textarea className="textarea" value={memo} maxLength={300} onChange={(e) => setMemo(e.target.value)} placeholder="예) 오후부터 뻑뻑했어요" />
         </div>
-        <button className="btn primary section" disabled={!feeling} onClick={save}>저장</button>
+        <p className="xs muted" style={{ marginTop: 14 }}>📷 저장하고 나면 사진으로 충혈도를 확인할 수 있어요.</p>
+        <button className="btn primary" style={{ marginTop: 12 }} disabled={!feeling} onClick={save}>저장</button>
       </div>
       <Toast message={toast} onDone={() => setToast("")} />
     </div>

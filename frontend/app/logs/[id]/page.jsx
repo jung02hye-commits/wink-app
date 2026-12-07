@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { stars } from "@/lib/format";
 import { track } from "@/lib/track";
 
-// 렌즈 로그 상세 (Figma 3-5)
+// 렌즈 기록 상세 (Figma 3-5)
 export default function LogDetail() {
   const { id } = useParams();
   const router = useRouter();
@@ -20,7 +20,7 @@ export default function LogDetail() {
   const good = g.rating >= 4;
   return (
     <div className="page">
-      <BackHeader title="렌즈 로그" />
+      <BackHeader title="렌즈 기록" />
       <div className="pad">
         <div style={{ borderRadius: 16, background: "linear-gradient(135deg,#e8e6ff,#d6dbff)", height: 120, display: "grid", placeItems: "center" }}>
           <LensThumb src={g.product.image_lens} color={g.product.color_hex} size={100} />
@@ -32,7 +32,7 @@ export default function LogDetail() {
         <div className="row" style={{ marginTop: 4 }}><span className="stars" style={{ fontSize: 18 }}>{stars(g.rating)}</span><b style={{ color: "var(--blue)" }}>{g.rating.toFixed(1)}</b></div>
 
         <div className="soft section">
-          <b className="small">내 로그</b>
+          <b className="small">내 평가</b>
           <div className="kv" style={{ marginTop: 6 }}><span>착용감</span><span>{g.comfort}</span></div>
           <div className="kv"><span>편하게 낀 시간</span><span>{g.comfy_hours}</span></div>
           <div className="kv"><span>불편했던 점</span><span style={{ color: g.issues.length ? "var(--red)" : undefined }}>{g.issues.length ? g.issues.join(" · ") : "없음"}</span></div>

@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from .. import serializers as S
 from ..db import KST, get_db
-from ..models import Lens, LensLog, Reservation, UTEvent
+from ..models import EyeInfo, Lens, LensLog, Reservation, UTEvent
 from ..seed import USER_NAME, reset_and_seed
 from .record import active_session
 
@@ -25,6 +25,8 @@ def health():
 def home(db: Session = Depends(get_db)):
     lenses = db.query(Lens).all()
     in_use = next((l for l in lenses if l.status == "사용 중"), None)
+    # 방금 받은 렌즈 (개봉 안 한 최근 픽업) → 홈에 '개봉하기' 카드
+    fresh = sorted([l for l in lenses if S.is_new_lens(l)], key=lambda l: -l.id)
     s = active_session(db)
     return {
         "user_name": USER_NAME,
@@ -36,6 +38,7 @@ def home(db: Session = Depends(get_db)):
         },
         "in_use": S.lens(in_use) if in_use else None,
         "wear": S.wear(s) if s else None,
+        "new_lens": S.lens(fresh[0]) if fresh else None,
         "log_count": db.query(LensLog).count(),
     }
 
@@ -46,11 +49,49 @@ def me(db: Session = Depends(get_db)):
     return {
         "name": f"정{USER_NAME}",
         "store_name": "OO안경 신촌점",
-        "eye": {"sph_left": "-3.25", "sph_right": "-3.00", "eye_color": "밝은 갈색", "tone": "웜톤",
-                "note": "건조함 잦음"},
+        "eye": S.eye_info(get_eye_info(db)),
         "reservations": [S.reservation(r) for r in res],
         "stats": {"예약": len(res), "쿠폰": 3, "리뷰": db.query(LensLog).count(), "좋아요": 12},
     }
+
+
+# ---------- 내 눈 정보 ----------
+def get_eye_info(db: Session) -> EyeInfo:
+    info = db.query(EyeInfo).first()
+    if not info:
+        info = EyeInfo()
+        db.add(info)
+        db.commit()
+        db.refresh(info)
+    return info
+
+
+@router.get("/eye-info")
+def read_eye_info(db: Session = Depends(get_db)):
+    return S.eye_info(get_eye_info(db))
+
+
+class EyeInfoIn(BaseModel):
+    sph_left: str
+    sph_right: str
+    cyl_left: str | None = None
+    cyl_right: str | None = None
+    axis_left: str | None = None
+    axis_right: str | None = None
+
+
+@router.put("/eye-info")
+def update_eye_info(body: EyeInfoIn, db: Session = Depends(get_db)):
+    info = get_eye_info(db)
+    data = body.model_dump()
+    if not data["cyl_left"]:
+        data["axis_left"] = None
+    if not data["cyl_right"]:
+        data["axis_right"] = None
+    for k, v in data.items():
+        setattr(info, k, v)
+    db.commit()
+    return S.eye_info(info)
 
 
 # ---------- UT ----------

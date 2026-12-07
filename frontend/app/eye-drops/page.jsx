@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BackHeader, Loading, Sheet, TabBar, Toast } from "@/components/ui";
 import { api } from "@/lib/api";
+import { clearDraft } from "@/lib/eyeDraft";
 import { track } from "@/lib/track";
 
 // 2-8 증상 맞춤 안약 추천 + E-1~3 안약 상세 + P-1~2 약국 상세
@@ -90,7 +91,7 @@ export default function EyeDrops() {
           </div>
         </div>
         <p className="xs muted" style={{ margin: "16px 0" }}>제품 정보는 라벨 기준이에요. 구매는 약국에서 약사와 상담 후 할 수 있어요.</p>
-        <button className="btn outline" onClick={() => router.push("/eye-check")}>눈 상태 기록으로 돌아가기</button>
+        <button className="btn outline" onClick={() => { clearDraft(); router.push("/home"); }}>홈으로</button>
       </div>
 
       {/* E-1~3 안약 상세 */}

@@ -104,7 +104,7 @@ def analyze(body: PhotoIn, db: Session = Depends(get_db)):
                "높음": "높음 · 흰자 전체적으로"}[level]
     dryness = "약간 · 눈물막 반사가 고르지 않음" if sym & {"건조함", "뻑뻑함"} or minutes > 480 \
         else "거의 없음 · 눈물막이 고른 편"
-    p = EyePhoto(score=score, level=level, redness=redness, dryness=dryness,
+    p = EyePhoto(side="양쪽 눈", score=score, level=level, redness=redness, dryness=dryness,
                  swelling="거의 없음", symptoms=sorted(sym))
     db.add(p)
     db.commit()

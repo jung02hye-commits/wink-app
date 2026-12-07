@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Loading, TabBar, Toast } from "@/components/ui";
 import { api } from "@/lib/api";
-import { mdw } from "@/lib/format";
+import { mdw, powerLine } from "@/lib/format";
 import { getTester, setTester } from "@/lib/track";
 
 // 마이윙크 (Figma B-4) + UT 진행 도구
@@ -50,15 +50,19 @@ export default function My() {
               <div key={r.id} className="card">
                 <div className="between"><span className="badge soft-blue">{r.status}</span><span className="xs muted">{mdw(r.pickup_date)} 픽업</span></div>
                 <div className="small bold" style={{ marginTop: 8 }}>{r.product.name} · {r.quantity}쌍 · {r.store.name}</div>
-                <div className="xs muted">L {r.sph_left} / R {r.sph_right}</div>
+                <div className="xs muted">{powerLine(r)}</div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="card section">
-          <b className="small">내 눈 정보</b>
-          <div className="kv" style={{ marginTop: 6 }}><span>도수</span><span>L {me.eye.sph_left} / R {me.eye.sph_right}</span></div>
+          <div className="between">
+            <b className="small">내 눈 정보</b>
+            <a className="xs" style={{ color: "var(--blue)" }} href="/my/eye">수정</a>
+          </div>
+          <div className="kv" style={{ marginTop: 6 }}><span>도수</span><span>{powerLine(me.eye)}</span></div>
+          <p className="xs muted">예약할 때 이 도수가 자동으로 채워져요.</p>
           <div className="kv"><span>눈 색 · 톤</span><span>{me.eye.eye_color} · {me.eye.tone}</span></div>
           <div className="kv"><span>착용 기록</span><span>{me.eye.note}</span></div>
         </div>

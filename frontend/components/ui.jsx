@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { track } from "@/lib/track";
 
 const TABS = [
   { href: "/home", label: "홈", icon: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
@@ -30,7 +31,7 @@ export function TabBar() {
   );
 }
 
-export function BackHeader({ title, right, onBack }) {
+export function BackHeader({ title, right, onBack, hideHome = false }) {
   const router = useRouter();
   return (
     <div className="topbar">
@@ -38,6 +39,14 @@ export function BackHeader({ title, right, onBack }) {
         <button className="back" aria-label="뒤로" onClick={onBack || (() => router.back())}>‹</button>
         <h1>{title}</h1>
         {right}
+        {/* 하단 탭이 없는 화면에서도 홈으로 바로 */}
+        {!hideHome && (
+          <Link href="/home" className="icon-btn" aria-label="홈으로" onClick={() => track("click", `헤더 홈 버튼 · ${title}`)}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1B1C30" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+            </svg>
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -5,12 +5,14 @@
 """
 from datetime import datetime, time, timedelta
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from .db import KST, Base, engine, now
 from .models import (
     CYCLE_DAYS,
     EyeCheck,
+    EyeInfo,
     Lens,
     LensLog,
     Product,
@@ -54,16 +56,31 @@ def reset_and_seed():
         seed(db)
 
 
+# 예전 버전으로 만든 DB도 지우지 않고 그대로 쓸 수 있게 새 칸을 자동으로 추가
+UPGRADES = [
+    f"ALTER TABLE {table} ADD COLUMN IF NOT EXISTS {col} VARCHAR({size})"
+    for table in ("reservations", "lenses")
+    for col, size in (("cyl_left", 8), ("cyl_right", 8), ("axis_left", 4), ("axis_right", 4))
+]
+
+
 def ensure_seeded():
     Base.metadata.create_all(bind=engine)
+    with engine.begin() as conn:
+        for sql in UPGRADES:
+            conn.execute(text(sql))
     with Session(engine) as db:
         if db.query(Store).count() == 0:
             seed(db)
+        if db.query(EyeInfo).count() == 0:
+            db.add(EyeInfo())
+            db.commit()
 
 
 def seed(db: Session):
     stores = [Store(**s) for s in STORES]
     db.add_all(stores)
+    db.add(EyeInfo())  # 내 눈 정보: L -3.25 / R -3.00, 난시 없음
     products = {}
     for p in PRODUCTS:
         prod = Product(

@@ -47,6 +47,10 @@ class Reservation(Base):
     store_id: Mapped[int] = mapped_column(ForeignKey("stores.id"))
     sph_left: Mapped[str] = mapped_column(String(8))
     sph_right: Mapped[str] = mapped_column(String(8))
+    cyl_left: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)  # 난시 원주
+    cyl_right: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    axis_left: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)  # 난시 축
+    axis_right: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     pickup_date: Mapped[date] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(20), default="예약 완료")
@@ -66,6 +70,10 @@ class Lens(Base):
     status: Mapped[str] = mapped_column(String(10), default="미개봉")  # 미개봉 / 사용 중 / 사용 완료
     sph_left: Mapped[str] = mapped_column(String(8))
     sph_right: Mapped[str] = mapped_column(String(8))
+    cyl_left: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    cyl_right: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    axis_left: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)
+    axis_right: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     pickup_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
     opened_at: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
@@ -73,6 +81,22 @@ class Lens(Base):
 
     product: Mapped[Product] = relationship()
     store: Mapped[Optional[Store]] = relationship()
+
+
+class EyeInfo(Base):
+    """마이윙크 › 내 눈 정보 (예약할 때 도수 기본값으로 쓰임)"""
+
+    __tablename__ = "eye_info"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sph_left: Mapped[str] = mapped_column(String(8), default="-3.25")
+    sph_right: Mapped[str] = mapped_column(String(8), default="-3.00")
+    cyl_left: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    cyl_right: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    axis_left: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)
+    axis_right: Mapped[Optional[str]] = mapped_column(String(4), nullable=True)
+    eye_color: Mapped[str] = mapped_column(String(20), default="밝은 갈색")
+    tone: Mapped[str] = mapped_column(String(20), default="웜톤")
+    note: Mapped[str] = mapped_column(String(60), default="건조함 잦음")
 
 
 class WearSession(Base):

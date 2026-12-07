@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import EyePhotoView from "@/components/EyePhotoView";
 import { BackHeader, Loading, Toast } from "@/components/ui";
 import { api } from "@/lib/api";
-import { getPhotoUrl, saveDraft } from "@/lib/eyeDraft";
+import { clearDraft, getPhotoUrl } from "@/lib/eyeDraft";
 import { hhmm, md } from "@/lib/format";
 import { track } from "@/lib/track";
 
@@ -28,7 +28,6 @@ export default function EyeAnalysis() {
     track("click", `사진 기록에 저장 · 충혈도 ${r.score}`);
     const s = await api.post(`/eye-photos/${r.id}/save`);
     setR(s);
-    saveDraft({ photo: { id: r.id, score: r.score, level: r.level } });
     setToast("사진 기록에 저장했어요");
   };
 
@@ -86,8 +85,8 @@ export default function EyeAnalysis() {
           </button>
           <button className="btn outline" disabled={r.saved} onClick={save}>{r.saved ? "✓ 사진 기록에 저장됨" : "사진 기록에 저장"}</button>
           <button className="btn outline" style={{ border: "none", color: "var(--gray)" }}
-            onClick={() => { saveDraft({ photo: { id: r.id, score: r.score, level: r.level } }); router.push("/eye-check"); }}>
-            눈 상태 기록으로 돌아가기
+            onClick={() => { clearDraft(); router.push("/home"); }}>
+            홈으로
           </button>
         </div>
       </div>

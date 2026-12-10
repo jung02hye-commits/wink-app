@@ -67,16 +67,11 @@ export default function Home() {
       </div>
 
       <div className="pad">
-        {/* 메인 배너 */}
+        {/* 메인 배너 (Figma 메인 홈 배너: NEW LUCID GRAY) */}
         <Link href="/store" onClick={() => track("click", "홈 메인 배너")}
-          style={{ display: "block", position: "relative", marginTop: 16, borderRadius: 18, overflow: "hidden", aspectRatio: "676 / 346", background: "#e3e6ff" }}>
+          style={{ display: "block", marginTop: 16, borderRadius: 18, overflow: "hidden", aspectRatio: "908 / 440", background: "#e3e6ff" }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/banner.jpg" alt="WINC 신상 컬러 렌즈" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
-          <div style={{ position: "absolute", left: 18, top: 18, color: "var(--navy)" }}>
-            <div className="xs" style={{ fontWeight: 700, color: "var(--blue)" }}>이번 주 신상</div>
-            <div style={{ fontSize: 19, fontWeight: 800, lineHeight: 1.35, marginTop: 4 }}>눈에 맞춘<br />데일리 컬러 렌즈</div>
-            <div className="xs" style={{ marginTop: 6, opacity: 0.8 }}>매장 픽업 예약 시 렌즈통 증정</div>
-          </div>
+          <img src="/images/banner-lucid-gray.jpg" alt="NEW LUCID GRAY · 13.5mm 1 Month · 유리알처럼 반짝이는 청초한 눈빛" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
         </Link>
 
         {/* 픽업 완료 알림 → 방금 받은 렌즈 바로 개봉 */}
